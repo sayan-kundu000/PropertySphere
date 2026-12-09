@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+services/api/node_modules/
+services/analytics/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Next.js / Build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Environment & Local Secrets
+.env
+.env.local
+.env.*.local
+
+# Netlify
+.netlify/
+
+# Temporary media / scratch
+*.log
+tmp/
