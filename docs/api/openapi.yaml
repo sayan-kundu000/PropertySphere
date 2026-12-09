@@ -1,0 +1,206 @@
+openapi: 3.0.3
+info:
+  title: PropertySphere API
+  version: 1.0.0
+  description: Property Listings, Rental Lifecycle & Facility Management Platform API
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Next.js Unified Gateway
+  - url: http://localhost:4000/api/v1
+    description: Express Core Business API
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service healthy
+  /auth/login:
+    post:
+      summary: Obtain JWT access and refresh tokens
+      responses:
+        "200":
+          description: Authenticated
+        "401":
+          description: Invalid credentials
+  /auth/register:
+    post:
+      summary: Register user with RBAC role
+      responses:
+        "201":
+          description: Account created
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token
+      responses:
+        "200":
+          description: Token pair rotated
+  /properties:
+    get:
+      summary: List properties
+      responses:
+        "200":
+          description: Property list
+    post:
+      summary: Create property (property_owner or admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Created
+  /units:
+    get:
+      summary: List units
+      responses:
+        "200":
+          description: Unit list
+    post:
+      summary: Create unit in owned property
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Created
+  /listings:
+    get:
+      summary: Search active listings with geospatial distance filter
+      parameters:
+        - in: query
+          name: city
+          schema:
+            type: string
+        - in: query
+          name: maxRent
+          schema:
+            type: number
+        - in: query
+          name: lat
+          schema:
+            type: number
+        - in: query
+          name: lng
+          schema:
+            type: number
+        - in: query
+          name: radiusKm
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Filtered listings
+  /inquiries:
+    post:
+      summary: Submit tenant inquiry
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Created
+  /visits:
+    post:
+      summary: Schedule site visit
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Requested
+  /applications:
+    post:
+      summary: Submit application (blocks duplicate active applications)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Submitted
+        "409":
+          description: Duplicate active application
+  /applications/{id}/review:
+    patch:
+      summary: Review application (APPROVED / REJECTED)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Reviewed
+  /leases:
+    post:
+      summary: Draft lease (enforces approved application & zero active lease overlap)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Lease draft created
+        "409":
+          description: Overlapping active lease
+  /leases/{id}/sign:
+    post:
+      summary: Sign lease in non-binding e-signature sandbox
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Signed
+  /leases/{id}/activate:
+    post:
+      summary: Activate lease and generate rent schedules + deposit
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Activated
+  /rent-schedules:
+    get:
+      summary: List rent schedules
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Rent schedules
+  /payments:
+    post:
+      summary: Idempotent sandbox rent payment
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Payment succeeded
+        "200":
+          description: Idempotent replay
+  /deposits:
+    get:
+      summary: List security deposit records
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Deposits
+  /maintenance:
+    post:
+      summary: Create maintenance work order
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Created
+  /documents/{id}:
+    get:
+      summary: Access document with strict ownership RBAC
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Document metadata
+        "403":
+          description: Access denied
+  /analytics/portfolio:
+    get:
+      summary: Portfolio occupancy, rental yield, arrears & valuation KPIs
+      responses:
+        "200":
+          description: Analytics summary

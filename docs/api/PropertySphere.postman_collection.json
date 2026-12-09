@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "PropertySphere API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "2. Login (Owner Persona)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"owner@propertysphere.dev\",\"password\":\"Demo@1234\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Search Listings with Geo Radius",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/listings?lat=12.9716&lng=77.6412&radiusKm=25"
+      }
+    },
+    {
+      "name": "4. Submit Application",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"listingId\":\"lst-2\",\"monthlyIncome\":220000,\"employmentStatus\":\"Engineer\",\"desiredStartDate\":\"2027-01-01\",\"desiredMonths\":12}"
+        },
+        "url": "{{baseUrl}}/applications"
+      }
+    },
+    {
+      "name": "5. Idempotent Rent Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rentScheduleId\":\"rent-3\",\"amount\":46000,\"idempotencyKey\":\"pm-key-001\"}"
+        },
+        "url": "{{baseUrl}}/payments"
+      }
+    },
+    {
+      "name": "6. Portfolio Analytics Summary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/analytics/portfolio" }
+    }
+  ]
+}
